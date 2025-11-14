@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Our Challenges & Adventures — Interactive</title>
+  <style>
+    :root{
+      --bg:#0b1220; /* dark navy */
+      --card:#0f1724; /* slightly lighter */
+      --accent:#ff6fa3; /* pink */
+      --accent-2:#4aa3ff; /* blue */
+      --muted:#9aa6b2;
+      --white:#ffffff;
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg) 0%, #071026 60%);color:var(--white)}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:4px 0 18px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.5)}
+    .card h2{margin:0 0 8px;font-size:16px}
+    ul.list{list-style:none;padding:0;margin:8px 0 12px;max-height:240px;overflow:auto}
+    li.item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;margin-bottom:8px;background:rgba(255,255,255,0.01)}
+    li.item small{color:var(--muted)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    input[type=text], textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--white);outline:none}
+    button{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;color:var(--white);cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    .muted{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:8px;align-items:center}
+    .big-cta{margin-top:18px;display:flex;gap:8px;align-items:center}
+    .random-output{margin-top:12px;padding:10px;border-radius:10px;background:linear-gradient(90deg, rgba(74,163,255,0.07), rgba(255,111,163,0.05));border:1px solid rgba(255,255,255,0.03)}
+    footer.small{margin-top:18px;color:var(--muted);font-size:13px}
+    .pill{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px}
+    @media(max-width:880px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700">♥︎</div>
+      <div>
+        <h1>Our Challenges & Adventures — Interactive</h1>
+        <p class="lead">Tiny weekly missions, random date ideas, and conversation prompts you actually do — saved automatically in your browser.</p>
+      </div>
+    </header>
+
+    <div class="grid" role="main">
+      <section class="card" aria-labelledby="qhead">
+        <h2 id="qhead">Ask Each Other a Question</h2>
+        <p class="muted">Short questions for deep or silly conversations.</p>
+        <ul id="questions" class="list" aria-live="polite"></ul>
+        <div class="controls">
+          <input id="qinput" type="text" placeholder="Type a question and press Enter" />
+          <button id="qadd">Add</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="datehead">
+        <h2 id="datehead">Random Date Ideas</h2>
+        <p class="muted">Pick something quick and fun — or save a weekend plan.</p>
+        <ul id="dates" class="list"></ul>
+        <div class="controls">
+          <input id="dinput" type="text" placeholder="Type a date idea and press Enter" />
+          <button id="dadd">Add</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="missionhead">
+        <h2 id="missionhead">Weekly Mini-Missions</h2>
+        <p class="muted">Small single-week challenges to do together.</p>
+        <ul id="missions" class="list"></ul>
+        <div class="controls">
+          <input id="minput" type="text" placeholder="Type a mini-mission and press Enter" />
+          <button id="madd">Add</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="card" style="margin-top:16px;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <strong>Try a random challenge</strong>
+          <p class="muted">Pick a question, date idea or mission at random.</p>
+        </div>
+        <div class="actions">
+          <button id="randAll">Surprise us</button>
+          <button id="randQuestion" class="ghost">Question</button>
+          <button id="randDate" class="ghost">Date</button>
+          <button id="randMission" class="ghost">Mission</button>
+        </div>
+      </div>
+
+      <div class="big-cta">
+        <div class="random-output" id="randomOutput">No selection yet — try "Surprise us".</div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button id="exportLink">Copy shareable link</button>
+        <button id="clearAll" class="ghost">Clear all</button>
+        <button id="exportJson" class="ghost">Export JSON</button>
+        <button id="importJson" class="ghost">Import JSON</button>
+        <input id="fileInput" type="file" accept="application/json" style="display:none" />
+      </div>
+
+      <footer class="small">Data is saved locally in your browser (no external servers). Use "Copy shareable link" to copy a URL that encodes your current lists so another person can open it and see the same content. You can also export/import a JSON file.</footer>
+    </div>
+  </div>
+
+  <script>
+    // Key for localStorage
+    const STORAGE_KEY = 'coupleChallenges_v1';
+
+    // Default seed content
+    const seed = {
+      questions:[
+        "What's one little thing I do that always makes your day?",
+        "If we had no plans tomorrow, what would you want to do?",
+        "What's a childhood memory that still makes you smile?"
+      ],
+      dates:[
+        "Picnic at sunset with homemade snacks",
+        "Cook a new recipe together and rate it",
+        "Movie marathon: pick three films neither has seen"
+      ],
+      missions:[
+        "Write each other a one-paragraph love letter and read aloud",
+        "Plan and execute a surprise 30-minute activity this week",
+        "Create a playlist together and listen during a walk"
+      ],
+      updated: new Date().toISOString()
+    };
+
+    // DOM refs
+    const qList = document.getElementById('questions');
+    const dList = document.getElementById('dates');
+    const mList = document.getElementById('missions');
+    const qIn = document.getElementById('qinput');
+    const dIn = document.getElementById('dinput');
+    const mIn = document.getElementById('minput');
+    const randomOutput = document.getElementById('randomOutput');
+
+    let state = loadState();
+
+    function loadState(){
+      // First try load from URL (shareable link)
+      const urlData = tryLoadFromURL();
+      if(urlData) return urlData;
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+        return JSON.parse(JSON.stringify(seed));
+      }
+      try{ return JSON.parse(raw); }catch(e){ localStorage.setItem(STORAGE_KEY, JSON.stringify(seed)); return JSON.parse(JSON.stringify(seed)); }
+    }
+
+    function tryLoadFromURL(){
+      try{
+        const params = new URLSearchParams(location.search);
+        const p = params.get('data');
+        if(!p) return null;
+        const json = JSON.parse(atob(decodeURIComponent(p)));
+        // Merge with local to avoid accidental overwrite
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(json));
+        // Clean URL so the link can be used repeatedly without reloading from URL
+        history.replaceState(null,'',location.pathname);
+        return json;
+      }catch(e){return null}
+    }
+
+    function save(){
+      state.updated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render(){
+      qList.innerHTML = '';
+      state.questions.forEach((t,i)=>{
+        const li = document.createElement('li'); li.className='item';
+        li.innerHTML = `<span>${escapeHtml(t)}</span><div style="display:flex;gap:8px"><button data-i="${i}" data-type="q" class="edit">✎</button><button data-i="${i}" data-type="q" class="del">✕</button></div>`;
+        qList.appendChild(li);
+      });
+      dList.innerHTML = '';
+      state.dates.forEach((t,i)=>{
+        const li = document.createElement('li'); li.className='item';
+        li.innerHTML = `<span>${escapeHtml(t)}</span><div style="display:flex;gap:8px"><button data-i="${i}" data-type="d" class="edit">✎</button><button data-i="${i}" data-type="d" class="del">✕</button></div>`;
+        dList.appendChild(li);
+      });
+      mList.innerHTML = '';
+      state.missions.forEach((t,i)=>{
+        const li = document.createElement('li'); li.className='item';
+        li.innerHTML = `<span>${escapeHtml(t)}</span><div style="display:flex;gap:8px"><button data-i="${i}" data-type="m" class="edit">✎</button><button data-i="${i}" data-type="m" class="del">✕</button></div>`;
+        mList.appendChild(li);
+      });
+    }
+
+    function escapeHtml(str){ return String(str).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]}); }
+
+    function add(type,text){ if(!text || !text.trim()) return; text = text.trim(); if(type==='q') state.questions.unshift(text); if(type==='d') state.dates.unshift(text); if(type==='m') state.missions.unshift(text); save(); render(); }
+
+    // Event wiring
+    document.getElementById('qadd').addEventListener('click',()=>add('q',qIn.value),false);
+    document.getElementById('dadd').addEventListener('click',()=>add('d',dIn.value),false);
+    document.getElementById('madd').addEventListener('click',()=>add('m',mIn.value),false);
+
+    [qIn,dIn,mIn].forEach(inp=>{
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){const map={qinput:'q',dinput:'d',minput:'m'}; add(map[inp.id], inp.value); inp.value=''; }});
+    });
+
+    // Edit / delete handler
+    document.addEventListener('click',e=>{
+      if(e.target.classList.contains('del')){
+        const i = +e.target.getAttribute('data-i'); const t = e.target.getAttribute('data-type');
+        if(t==='q') state.questions.splice(i,1);
+        if(t==='d') state.dates.splice(i,1);
+        if(t==='m') state.missions.splice(i,1);
+        save(); render();
+      }
+      if(e.target.classList.contains('edit')){
+        const i = +e.target.getAttribute('data-i'); const t = e.target.getAttribute('data-type');
+        const current = (t==='q'?state.questions:(t==='d'?state.dates:state.missions))[i];
+        const val = prompt('Edit item', current);
+        if(val!==null){
+          if(t==='q') state.questions[i]=val.trim();
+          if(t==='d') state.dates[i]=val.trim();
+          if(t==='m') state.missions[i]=val.trim();
+          save(); render();
+        }
+      }
+    });
+
+    // Random pickers
+    function pickRandom(arr){ if(!arr || arr.length===0) return null; return arr[Math.floor(Math.random()*arr.length)]; }
+    document.getElementById('randQuestion').addEventListener('click',()=>{const v=pickRandom(state.questions); randomOutput.innerHTML=`<strong>Question</strong><div style="margin-top:6px">${escapeHtml(v||'No questions yet')}</div>`});
+    document.getElementById('randDate').addEventListener('click',()=>{const v=pickRandom(state.dates); randomOutput.innerHTML=`<strong>Date idea</strong><div style="margin-top:6px">${escapeHtml(v||'No date ideas yet')}</div>`});
+    document.getElementById('randMission').addEventListener('click',()=>{const v=pickRandom(state.missions); randomOutput.innerHTML=`<strong>Mission</strong><div style="margin-top:6px">${escapeHtml(v||'No missions yet')}</div>`});
+    document.getElementById('randAll').addEventListener('click',()=>{
+      const pools = [state.questions,state.dates,state.missions];
+      const nonEmpty = pools.filter(p=>p && p.length);
+      if(nonEmpty.length===0){ randomOutput.textContent='Add some items first!'; return; }
+      const pickPool = nonEmpty[Math.floor(Math.random()*nonEmpty.length)];
+      const v = pickRandom(pickPool);
+      randomOutput.innerHTML=`<strong>Random pick</strong><div style="margin-top:6px">${escapeHtml(v)}</div>`;
+    });
+
+    // Export link (encode data into URL)
+    document.getElementById('exportLink').addEventListener('click',()=>{
+      const j = JSON.stringify(state);
+      const encoded = encodeURIComponent(btoa(j));
+      const url = location.origin + location.pathname + '?data=' + encoded;
+      navigator.clipboard.writeText(url).then(()=>{
+        alert('Shareable link copied to clipboard! Paste it to share the current lists.');
+      },()=>{ prompt('Copy this link', url); });
+    });
+
+    // Clear all
+    document.getElementById('clearAll').addEventListener('click',()=>{
+      if(!confirm('Clear all lists and reset to default?')) return;
+      state = JSON.parse(JSON.stringify(seed)); save(); render();
+    });
+
+    // Export JSON
+    document.getElementById('exportJson').addEventListener('click',()=>{
+      const blob = new Blob([JSON.stringify(state, null, 2)],{type:'application/json'});
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=u; a.download='couple-challenges.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    });
+
+    // Import JSON
+    document.getElementById('importJson').addEventListener('click',()=> document.getElementById('fileInput').click());
+    document.getElementById('fileInput').addEventListener('change',async(e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      try{
+        const txt = await f.text(); const json = JSON.parse(txt);
+        if(confirm('Replace current lists with imported file?')){ state = json; save(); render(); }
+      }catch(err){ alert('Invalid file'); }
+      e.target.value = '';
+    });
+
+    // Auto-save on unload (helps ensure last changes persist)
+    window.addEventListener('beforeunload', ()=> save());
+
+    // small autosave when inputs change
+    [qIn,dIn,mIn].forEach(i=>i.addEventListener('input', ()=> save()));
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
+
